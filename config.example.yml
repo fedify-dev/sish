@@ -82,6 +82,7 @@ proxy-protocol-version: "1"
 proxy-ssl-termination: false
 redirect-root: true
 redirect-root-location: https://github.com/antoniomika/sish
+root-static-directory: ""
 rewrite-host-header: true
 service-console: false
 service-console-max-content-length: -1

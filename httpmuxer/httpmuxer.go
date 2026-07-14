@@ -40,6 +40,15 @@ func Start(state *utils.State) {
 	gin.ForceConsoleColor()
 
 	r := gin.New()
+	var rootStaticHandler http.Handler
+	if rootStaticDirectory := viper.GetString("root-static-directory"); rootStaticDirectory != "" {
+		rootStaticHandler = newRootStaticHandler(
+			rootStaticDirectory,
+			viper.GetBool("force-all-https") && viper.GetBool("https"),
+			viper.GetString("domain"),
+			state.Ports.HTTPSPort,
+		)
+	}
 
 	if viper.GetBool("load-templates") {
 		r.LoadHTMLGlob(viper.GetString("load-templates-directory"))
@@ -224,6 +233,11 @@ func Start(state *utils.State) {
 		}
 
 		if currentListener == nil && hostIsRoot {
+			if rootStaticHandler != nil {
+				rootStaticHandler.ServeHTTP(c.Writer, c.Request)
+				return
+			}
+
 			if viper.GetBool("redirect-root") && !strings.HasPrefix(c.Request.URL.Path, "/favicon.ico") {
 				c.Redirect(http.StatusFound, viper.GetString("redirect-root-location"))
 				return

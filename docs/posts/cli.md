@@ -111,6 +111,7 @@ Flags:
       --redirect-root                                           Redirect the root domain to the location defined in --redirect-root-location (default true)
   -r, --redirect-root-location string                           The location to redirect requests to the root domain
                                                                 to instead of responding with a 404 (default "https://github.com/antoniomika/sish")
+      --root-static-directory string                            Serve files from this directory for requests to the root domain
       --rewrite-host-header                                     Force rewrite the host header if the user provides host-header=host.com (default true)
       --service-console                                         Enable the service console for each service and send the info to connected clients
       --service-console-max-content-length int                  The max content length before we stop reading the response body (default -1)
