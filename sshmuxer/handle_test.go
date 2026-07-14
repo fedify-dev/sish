@@ -89,6 +89,29 @@ func countHTTPListeners(state *utils.State) int {
 	return count
 }
 
+func TestRemoteForwardAllowedInHTTPOnlyMode(t *testing.T) {
+	tests := []struct {
+		name         string
+		httpOnly     bool
+		listenerType utils.ListenerType
+		want         bool
+	}{
+		{name: "HTTP when unrestricted", listenerType: utils.HTTPListener, want: true},
+		{name: "TCP when unrestricted", listenerType: utils.TCPListener, want: true},
+		{name: "HTTP when HTTP-only", httpOnly: true, listenerType: utils.HTTPListener, want: true},
+		{name: "TCP when HTTP-only", httpOnly: true, listenerType: utils.TCPListener},
+		{name: "alias when HTTP-only", httpOnly: true, listenerType: utils.AliasListener},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := remoteForwardAllowed(test.httpOnly, test.listenerType); got != test.want {
+				t.Fatalf("remoteForwardAllowed(%v, %v) = %v; want %v", test.httpOnly, test.listenerType, got, test.want)
+			}
+		})
+	}
+}
+
 // TestForwardingCleanupOnDroppedConn verifies that connections dropped right
 // after requesting a forward do not leave behind HTTP forwarding routes. A
 // leaked route keeps its subdomain permanently reserved (and is a data race on

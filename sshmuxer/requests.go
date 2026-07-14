@@ -40,6 +40,10 @@ type forwardedTCPPayload struct {
 	OriginPort uint32
 }
 
+func remoteForwardAllowed(httpOnly bool, listenerType utils.ListenerType) bool {
+	return !httpOnly || listenerType == utils.HTTPListener
+}
+
 // handleCancelRemoteForward will handle a remote forward cancellation
 // request and remove the relevant listeners.
 func handleCancelRemoteForward(newRequest *ssh.Request, sshConn *utils.SSHConnection, _ *utils.State) {
@@ -179,6 +183,16 @@ func handleRemoteForward(newRequest *ssh.Request, sshConn *utils.SSHConnection, 
 		} else if check.Addr == "localhost" || testAddr != nil {
 			listenerType = utils.TCPListener
 		}
+	}
+
+	if !remoteForwardAllowed(viper.GetBool("http-only"), listenerType) {
+		log.Printf("Rejected non-HTTP remote forward for client %s: %s:%d\n", sshConn.SSHConn.RemoteAddr().String(), originalAddress, bindPort)
+
+		if err = newRequest.Reply(false, nil); err != nil {
+			log.Println("Error replying to socket request:", err)
+		}
+
+		return
 	}
 
 	tmpfile, err := os.CreateTemp("", strings.ReplaceAll(sshConn.SSHConn.RemoteAddr().String()+":"+stringPort, ":", "_"))
