@@ -71,6 +71,10 @@ func Start(state *utils.State) {
 		}
 		c.Next()
 	}, gin.LoggerWithFormatter(func(param gin.LogFormatterParams) string {
+		if !viper.GetBool("http-access-log") {
+			return ""
+		}
+
 		// Here is the logger we use to format each incoming request.
 		var statusColor, methodColor, resetColor string
 		if param.IsOutputColor() {

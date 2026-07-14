@@ -97,6 +97,7 @@ func init() {
 	rootCmd.PersistentFlags().BoolP("geodb", "", false, "Use a geodb to verify country IP address association for IP filtering")
 	rootCmd.PersistentFlags().BoolP("authentication", "", true, "Require authentication for the SSH service")
 	rootCmd.PersistentFlags().BoolP("http-only", "", false, "Reject remote forwards that do not create an HTTP or HTTPS tunnel")
+	rootCmd.PersistentFlags().BoolP("http-access-log", "", true, "Log HTTP requests, including their full request URI")
 	rootCmd.PersistentFlags().BoolP("proxy-protocol", "", false, "Use the proxy-protocol while proxying connections in order to pass-on IP address and port information")
 	rootCmd.PersistentFlags().BoolP("proxy-protocol-use-timeout", "", false, "Use a timeout for the proxy-protocol read")
 	rootCmd.PersistentFlags().BoolP("proxy-protocol-listener", "", false, "Use the proxy-protocol to resolve ip addresses from user connections")
